@@ -1,0 +1,34 @@
+# Auto-generated from k8s/templates/postgres.yaml
+# Edit project.yaml and run 'make generate-k8s' to regenerate. Do not edit by hand.
+---
+# CloudNativePG Cluster for the gRPC backend service.
+# Apply after the CNPG operator is installed (scripts/install-cnpg.sh).
+#
+# CNPG automatically creates a secret named "flight-finder-db-app" in the
+# flight-finder namespace containing the connection URI and credentials.
+# The backend deployment references this secret for DATABASE_URL.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: flight-finder-db
+  namespace: flight-finder
+spec:
+  instances: 1
+
+  storage:
+    storageClass: local-path
+    size: 5Gi
+
+  bootstrap:
+    initdb:
+      database: flight-finder
+      owner: flight-finder
+
+  # Resource limits appropriate for a home lab node.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
